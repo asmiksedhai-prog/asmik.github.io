@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>Homework Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --board:#1f4d3d; --paper:#f4f7f6; --sheet:#fff; --ink:#17212b; --muted:#57636c; --line:#dae2df;
+  --manila:#f4cf6a; --manila-tab:#dcae38; --red:#c5281c; --blue:#2563a6;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 var(--body);color:var(--ink);background:var(--paper)}
+button,input{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:7px 12px;text-decoration:none;line-height:1.3}
+button:hover,.btn:hover{border-color:var(--board)}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+button.primary{background:var(--board);border-color:var(--board);color:#fff;font-weight:700}
+button.destructive{background:var(--red);border-color:var(--red)}
+button.link{background:none;border:0;padding:2px 4px;color:var(--board);text-decoration:underline;border-radius:4px}
+button.link.danger{color:var(--red)}
+
+/* ---------- login page ---------- */
+#login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--board)}
+.card{position:relative;width:min(430px,100%);background:var(--sheet);border-radius:0 14px 14px 14px;padding:36px 30px 24px;margin-top:24px}
+.card::before{content:"";position:absolute;left:0;bottom:100%;width:46%;height:24px;background:var(--manila);border-radius:14px 14px 0 0}
+.card h1{font:800 clamp(34px,10vw,46px)/1.02 var(--display);letter-spacing:-.02em;margin:0 0 12px;overflow-wrap:anywhere}
+.card p{margin:0 0 24px;color:var(--muted);font-size:16px}
+#googleBtn{width:100%;padding:14px;font-size:17px}
+.card #loginMsg{margin:14px 0 0;min-height:1.45em;color:var(--red);font-size:14px}
+.card #loginMsg.info{color:var(--muted)}
+
+/* ---------- app shell ---------- */
+#app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px;background:var(--board);color:#fff}
+.brand{font:800 21px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{display:flex;align-items:center;gap:9px;min-width:0}
+#myName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22ch}
+.tag{background:var(--manila);color:var(--ink);font-weight:700;border-radius:4px;padding:0 6px;font-size:13px;white-space:nowrap}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45);white-space:nowrap}
+.avatar{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;background:#cfe0d9;color:var(--board);font-weight:700;font-size:13px}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.chat-pane{background:var(--sheet);border-left:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;min-height:54px;border-bottom:1px solid var(--line);background:var(--sheet)}
+.bar h2{font:600 18px var(--display);margin:0;display:flex;align-items:center;gap:8px}
+.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+
+/* ---------- files side ---------- */
+#crumbs{display:flex;align-items:center;gap:4px;min-width:0;font:600 18px var(--display)}
+#crumbs button{font:inherit;white-space:nowrap}
+#crumbs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ownerTools{display:flex;gap:8px;flex:none}
+#status{padding:8px 16px;background:#fff6d8;border-bottom:1px solid var(--manila);white-space:pre-line;max-height:30%;overflow:auto}
+#browser{padding:16px}
+.files-pane.dropping #browser{outline:3px dashed var(--board);outline-offset:-8px;background:#e3efe9}
+.section-title{font:600 15px var(--display);margin:0 0 10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:26px}
+.folder{position:relative;margin-top:11px;background:var(--manila);border-radius:0 10px 10px 10px;display:flex;flex-direction:column}
+.folder::before{content:"";position:absolute;left:0;bottom:100%;width:44%;height:11px;background:var(--manila-tab);border-radius:8px 8px 0 0}
+.folder .open{background:none;border:0;border-radius:0 10px 10px 10px;text-align:left;padding:14px 12px 10px;min-height:86px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;color:var(--ink)}
+.folder .open:hover{background:rgba(255,255,255,.28)}
+.folder strong{font-size:16px;overflow-wrap:anywhere}
+.folder small{color:#5a4408}
+.folder .tools{display:flex;gap:6px;padding:0 8px 8px}
+.folder .tools button{color:var(--ink);font-size:13px}
+.file{background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{height:112px;border:0;border-radius:0;padding:0;background:#e8eeec;display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.sheet-icon{width:58px;height:74px;background:#fff;border:2px solid var(--red);border-radius:3px 16px 3px 3px;display:grid;place-items:end center;padding-bottom:10px;color:var(--red);font-weight:700}
+.file .info{padding:9px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.file .name{font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.file small,.recent small{color:var(--muted)}
+.file .actions{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.recent{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.recent li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.recent .go{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;display:flex;flex-direction:column}
+.recent .go b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.kind{flex:none;width:40px;text-align:center;font-size:11px;font-weight:700;border-radius:4px;padding:5px 0;color:#fff;background:var(--blue)}
+.kind.pdf{background:var(--red)}
+.empty{color:var(--muted);text-align:center;padding:36px 16px;margin:0}
+.viewer-bar{position:sticky;top:-16px;z-index:1;margin:-16px -16px 16px;padding:10px 16px;background:var(--sheet);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.viewer-bar strong{overflow-wrap:anywhere;flex:1;min-width:120px}
+.viewer-bar span{display:flex;gap:8px}
+.stage img{display:block;max-width:100%;margin:0 auto;border:1px solid var(--line)}
+.page{width:100%;max-width:900px;margin:0 auto 14px;background:#fff;border:1px solid var(--line)}
+.page canvas{display:block;width:100%;height:100%}
+
+/* ---------- live chat ---------- */
+.dot{width:10px;height:10px;border-radius:50%;background:#9aa5ab}
+.dot.live{background:var(--red);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot.live{animation:none}}
+#online{color:var(--muted);font-size:14px}
+#messages{padding:8px 0}
+.msg{display:flex;gap:10px;align-items:flex-start;padding:5px 12px 5px 16px}
+.msg:hover{background:var(--paper)}
+.msg p{margin:0;flex:1;min-width:0;padding-top:3px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg .who{color:var(--muted);margin-right:6px}
+.msg.from-owner{background:#fff6d8}
+.msg.from-owner .who{background:var(--manila);color:var(--ink);border-radius:4px;padding:1px 6px}
+.msg time{color:var(--muted);font-size:12px;margin-left:8px;white-space:nowrap}
+.msg .del{border:0;background:none;color:var(--muted);padding:0 7px;font-size:20px;line-height:28px;opacity:0}
+.msg:hover .del,.msg .del:focus-visible{opacity:1}
+@media (hover:none){.msg .del{opacity:.7}}
+#chatEmpty{position:absolute;left:0;right:0;top:40%;pointer-events:none}
+#jump{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);background:var(--board);color:#fff;border-color:var(--board);border-radius:20px;white-space:nowrap}
+#chatForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#chatInput{flex:1;min-width:0;border:1px solid var(--line);border-radius:22px;padding:9px 16px;background:var(--paper);font-size:16px}
+
+dialog{border:0;border-radius:12px;padding:20px;width:min(360px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(10,30,22,.55)}
+dialog h3{font:600 20px var(--display);margin:0 0 12px}
+dialog p{margin:0 0 12px;overflow-wrap:anywhere}
+dialog label{display:block;font-weight:700}
+dialog input{display:block;width:100%;margin-top:6px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-weight:400;font-size:16px}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;max-width:calc(100vw - 32px);width:max-content;z-index:5}
+
+@media (max-width:760px){
+  .split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .chat-pane{border-left:0;border-top:3px solid var(--board)}
+  .bar{min-height:46px;padding:6px 12px}
+  header{padding:7px 12px;gap:8px}
+  .brand{font-size:18px}
+  #myName,#myAvatar{display:none}
+  #browser{padding:12px}
+  .viewer-bar{top:-12px;margin:-12px -12px 12px;padding:8px 12px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+  #crumbs,.bar h2{font-size:16px}
+  #ownerTools button{padding:5px 9px;font-size:14px}
+  #jump{bottom:68px}
+}
+/* phone keyboard open: give the chat more room while typing */
+@media (max-width:760px) and (max-height:520px){
+  .split:has(#chatInput:focus){grid-template-rows:minmax(0,.35fr) minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+
+<main id="login">
+  <div class="card">
+    <h1 data-site-name>Homework Hub</h1>
+    <p>Sign in to see and download class homework and assignments, and ask for what you need in the live chat.</p>
+    <button id="googleBtn" type="button" class="primary" disabled>Sign in with Google</button>
+    <p id="loginMsg" role="alert" class="info"></p>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <span class="brand" data-site-name>Homework Hub</span>
+    <div class="me">
+      <span id="myAvatar"></span>
+      <span id="myName"></span>
+      <span id="ownerTag" class="tag" hidden>Owner</span>
+      <button id="signOut" type="button">Sign out</button>
+    </div>
+  </header>
+  <div class="split">
+    <section class="pane files-pane" aria-label="Homework files">
+      <div class="bar">
+        <nav id="crumbs" aria-label="Folder path"></nav>
+        <div id="ownerTools">
+          <button id="newFolder" type="button" class="primary" hidden>New folder</button>
+          <button id="uploadBtn" type="button" class="primary" hidden>Upload files</button>
+          <input id="fileInput" type="file" multiple hidden accept="application/pdf,image/jpeg,image/png,image/webp,image/gif,.pdf,.jpg,.jpeg,.png,.webp,.gif">
+        </div>
+      </div>
+      <div id="status" role="status" hidden></div>
+      <div id="browser" class="scroll"></div>
+    </section>
+
+    <section class="pane chat-pane" aria-label="Live chat">
+      <div class="bar">
+        <h2><span id="liveDot" class="dot"></span>Live chat</h2>
+        <span id="online">Connecting…</span>
+      </div>
+      <p id="chatEmpty" class="empty" hidden>No messages yet. Ask for the homework you need.</p>
+      <div id="messages" class="scroll" aria-live="polite"></div>
+      <button id="jump" type="button" hidden>See new messages</button>
+      <form id="chatForm">
+        <input id="chatInput" maxlength="500" autocomplete="off" aria-label="Chat message" placeholder="Ask for homework or assignments">
+        <button id="sendBtn" class="primary">Send</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script type="module">
+const BUCKET = 'homework';
+const MAX_BYTES = 50 * 1024 * 1024;
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const TYPES = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+
+const $ = (id) => document.getElementById(id);
+// Builds elements. Text is always added as text, so chat messages can never run as code.
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.filter((k) => k != null && k !== false));
+  return el;
+}
+
+const state = { user: null, isOwner: false, loaded: false, folders: [], files: [], channel: null, live: false, epoch: 0, uploading: false, closePdf: null, poll: null };
+const urlCache = new Map();
+const shown = new Map();     // chat message id -> element
+const removed = new Set();   // ids deleted while we were watching
+let sb = null;
+let userId;                  // undefined = not checked yet, null = signed out
+
+/* ---------- small helpers ---------- */
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 4500);
+}
+function setStatus(text) { $('status').textContent = text; $('status').hidden = !text; }
+function loginMsg(text, info = false) { $('loginMsg').textContent = text; $('loginMsg').className = info ? 'info' : ''; }
+const day = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const clock = (d) => new Date(d).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const sizeText = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
+const kindOf = (f) => (f.mime === 'application/pdf' ? 'PDF' : 'Photo');
+
+function avatar(url, name) {
+  const letter = () => h('span', { class: 'avatar', 'aria-hidden': 'true' }, (Array.from(name || '?')[0] || '?').toUpperCase());
+  if (!url) return letter();
+  const img = h('img', { class: 'avatar', src: url, alt: '', referrerpolicy: 'no-referrer' });
+  img.addEventListener('error', () => img.replaceWith(letter()));
+  return img;
+}
+
+function ask({ title, message, label, value = '', ok, destructive }) {
+  return new Promise((resolve) => {
+    const dlg = $('dlg');
+    const input = label ? h('input', { maxlength: 80, required: true, value }) : null;
+    dlg.replaceChildren(h('form', { method: 'dialog' },
+      h('h3', {}, title),
+      message && h('p', {}, message),
+      label && h('label', {}, label, input),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', onclick: () => dlg.close('cancel') }, 'Cancel'),
+        h('button', { value: 'ok', class: destructive ? 'primary destructive' : 'primary' }, ok))));
+    dlg.returnValue = '';
+    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok' ? (input ? input.value.trim() : true) : null), { once: true });
+    dlg.showModal();
+    if (input) input.select();
+  });
+}
+
+/* ---------- sign in / sign out ---------- */
+function configProblem(cfg) {
+  const url = (cfg.SUPABASE_URL || '').trim();
+  const key = (cfg.SUPABASE_KEY || '').trim();
+  let secret = key.startsWith('sb_secret_');
+  try { secret ||= JSON.parse(atob(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch {}
+  if (secret) return 'config.js contains your SECRET key. Replace it with the publishable key, and delete that secret key in Supabase.';
+  if (!/^https?:\/\/[^ ]+$/.test(url) || !key || key.startsWith('PASTE')) return 'Setup is not finished. Add your project URL and publishable key in config.js.';
+  if (location.protocol === 'file:') return 'Do not open index.html directly. Publish it first, as shown in the setup guide.';
+  if (!window.supabase) return 'The sign-in service did not load. Check your internet connection and reload the page.';
+  return '';
+}
+
+function start() {
+  const cfg = window.HUB_CONFIG || {};
+  const siteName = cfg.SITE_NAME || 'Homework Hub';
+  document.title = siteName;
+  document.querySelectorAll('[data-site-name]').forEach((el) => (el.textContent = siteName));
+
+  const problem = configProblem(cfg);
+  if (problem) return loginMsg(problem);
+
+  const query = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const failure = query.get('error_description') || hash.get('error_description');
+
+  sb = window.supabase.createClient(new URL(cfg.SUPABASE_URL.trim()).origin, cfg.SUPABASE_KEY.trim(), { auth: { flowType: 'pkce' } });
+  $('googleBtn').disabled = false;
+  if (failure) { loginMsg('Sign-in failed: ' + failure); history.replaceState(null, '', location.pathname); }
+
+  // setTimeout: Supabase advises against calling it from inside this callback.
+  sb.auth.onAuthStateChange((_event, session) => setTimeout(() => onSession(session), 0));
+}
+
+$('googleBtn').addEventListener('click', async () => {
+  loginMsg('Opening Google…', true);
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } },
+  });
+  if (error) loginMsg('Sign-in failed: ' + error.message);
+});
+
+$('signOut').addEventListener('click', async () => {
+  const { error } = await sb.auth.signOut({ scope: 'local' });
+  if (error) toast('Sign out failed: ' + error.message);
+});
+
+async function onSession(session) {
+  if (!session) {
+    if (userId) { leaveApp(); loginMsg('You are signed out.', true); }
+    userId = null;
+    return;
+  }
+  if (session.user.id === userId) return;
+  if (userId) leaveApp();
+  userId = session.user.id;
+  const epoch = ++state.epoch;
+  $('googleBtn').disabled = true;
+  loginMsg('Signing you in…', true);
+
+  const [member, owner] = await Promise.all([sb.rpc('is_member'), sb.rpc('is_owner')]);
+  if (epoch !== state.epoch) return;
+  if (member.error || owner.error) {
+    userId = undefined;
+    $('googleBtn').disabled = false;
+    return loginMsg('Could not reach the database. Check that setup.sql ran without errors, then reload. (' + (member.error || owner.error).message + ')');
+  }
+  if (member.data !== true) {
+    userId = null;
+    await sb.auth.signOut({ scope: 'local' });
+    $('googleBtn').disabled = false;
+    return loginMsg('Please sign in with a Google account.');
+  }
+  enterApp(session.user, owner.data === true);
+}
+
+function enterApp(user, isOwner) {
+  state.user = user;
+  state.isOwner = isOwner;
+  const meta = user.user_metadata || {};
+  const name = meta.full_name || meta.name || user.email;
+  $('myAvatar').replaceChildren(avatar(meta.avatar_url, name));
+  $('myName').textContent = name;
+  $('ownerTag').hidden = !isOwner;
+  $('login').hidden = true;
+  $('app').hidden = false;
+  loginMsg('', true);
+  $('browser').replaceChildren(h('p', { class: 'empty' }, 'Loading homework…'));
+  connectLive();
+  resync();
+  // If the live connection drops, keep checking for new posts.
+  state.poll = setInterval(() => { if (!state.live) resync(); }, 15000);
+}
+
+function leaveApp() {
+  state.epoch++;
+  if (state.channel) sb.removeChannel(state.channel);
+  clearInterval(state.poll);
+  if (state.closePdf) state.closePdf();
+  Object.assign(state, { user: null, isOwner: false, loaded: false, folders: [], files: [], channel: null, live: false, closePdf: null });
+  urlCache.clear(); shown.clear(); removed.clear();
+  $('messages').replaceChildren();
+  $('browser').replaceChildren();
+  delete $('browser').dataset.view;
+  $('crumbs').replaceChildren();
+  $('chatInput').value = '';
+  setStatus('');
+  setLive(false);
+  if ($('dlg').open) $('dlg').close();
+  $('app').hidden = true;
+  $('login').hidden = false;
+  $('googleBtn').disabled = false;
+}
+
+/* ---------- live connection ---------- */
+function setLive(on) {
+  state.live = on;
+  $('liveDot').classList.toggle('live', on);
+  if (!on) $('online').textContent = 'Reconnecting…';
+}
+
+let libraryTimer;
+const libraryChanged = () => { clearTimeout(libraryTimer); libraryTimer = setTimeout(loadLibrary, 300); };
+
+function connectLive() {
+  const channel = sb.channel('homework-hub', { config: { presence: { key: state.user.id } } });
+  const showOnline = () => { if (state.live) $('online').textContent = Math.max(1, Object.keys(channel.presenceState()).length) + ' online'; };
+  channel
+    .on('presence', { event: 'sync' }, showOnline)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p) => addMessage(p.new))
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, (p) => removeMessage(p.old.id))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'folders' }, libraryChanged)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'files' }, libraryChanged)
+    .subscribe((status) => {
+      if (state.channel !== channel) return;
+      if (status === 'SUBSCRIBED') { setLive(true); showOnline(); channel.track({}); resync(); }
+      else setLive(false);
+    });
+  state.channel = channel;
+}
+
+function resync() { loadLibrary(); loadMessages(); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.user) resync(); });
+
+/* ---------- live chat ---------- */
+const nearBottom = () => { const el = $('messages'); return el.scrollHeight - el.scrollTop - el.clientHeight < 90; };
+const toBottom = () => { $('messages').scrollTop = $('messages').scrollHeight; $('jump').hidden = true; };
+
+async function loadMessages() {
+  const epoch = state.epoch;
+  const { data, error } = await sb.from('messages').select('*').order('id', { ascending: false }).limit(200);
+  if (epoch !== state.epoch) return;
+  if (error) return toast('Chat did not load: ' + error.message);
+  const ids = new Set(data.map((m) => m.id));
+  // drop messages that were deleted while we were disconnected
+  const newest = data.length ? data[0].id : Infinity;
+  const oldest = data.length === 200 ? data[data.length - 1].id : -Infinity;
+  for (const id of [...shown.keys()]) if (id >= oldest && id <= newest && !ids.has(id)) { shown.get(id).remove(); shown.delete(id); }
+  data.reverse().forEach(addMessage);
+  $('chatEmpty').hidden = shown.size > 0;
+}
+
+function addMessage(m) {
+  if (!state.user || shown.has(m.id) || removed.has(m.id)) return;
+  const list = $('messages');
+  const mine = m.user_id === state.user.id;
+  const stick = nearBottom() || mine;
+  const node = h('div', { class: m.is_owner ? 'msg from-owner' : 'msg', 'data-id': m.id },
+    avatar(m.author_avatar, m.author_name),
+    h('p', {},
+      h('b', { class: 'who', title: m.is_owner ? 'Owner of this site' : null }, m.is_owner ? m.author_name + ' (Owner)' : m.author_name),
+      h('span', {}, m.body),
+      h('time', { datetime: m.created_at }, clock(m.created_at))),
+    (state.isOwner || mine) && h('button', { type: 'button', class: 'del', title: 'Delete message', 'aria-label': 'Delete message', onclick: () => deleteMessage(m.id) }, '×'));
+  let before = null;
+  for (let el = list.lastElementChild; el && Number(el.dataset.id) > m.id; el = el.previousElementSibling) before = el;
+  list.insertBefore(node, before);
+  shown.set(m.id, node);
+  while (list.childElementCount > 300) { shown.delete(Number(list.firstElementChild.dataset.id)); list.firstElementChild.remove(); }
+  $('chatEmpty').hidden = true;
+  if (stick) toBottom(); else $('jump').hidden = false;
+}
+
+function removeMessage(id) {
+  removed.add(id);
+  const node = shown.get(id);
+  if (node) { node.remove(); shown.delete(id); }
+  $('chatEmpty').hidden = shown.size > 0;
+}
+
+async function deleteMessage(id) {
+  const { data, error } = await sb.from('messages').delete().eq('id', id).select();
+  if (error || !data.length) return toast('Could not delete the message.');
+  removeMessage(id);
+}
+
+$('chatForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = $('chatInput').value.trim();
+  if (!body || $('sendBtn').disabled) return;
+  $('sendBtn').disabled = true;
+  const { data, error } = await sb.from('messages').insert({ body }).select().single();
+  $('sendBtn').disabled = false;
+  if (error) return toast(error.message);
+  if ($('chatInput').value.trim() === body) $('chatInput').value = '';
+  addMessage(data);
+});
+$('messages').addEventListener('scroll', () => { if (nearBottom()) $('jump').hidden = true; });
+$('jump').addEventListener('click', toBottom);
+
+/* ---------- folders and files ---------- */
+async function fetchAll(table) {
+  const rows = [];
+  for (;;) {
+    const { data, error } = await sb.from(table).select('*').order('created_at', { ascending: false }).order('id').range(rows.length, rows.length + 999);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 1000) return rows;
+  }
+}
+
+let latestLoad = 0;
+async function loadLibrary() {
+  const epoch = state.epoch;
+  const mine = ++latestLoad;
+  try {
+    const [folders, files] = await Promise.all([fetchAll('folders'), fetchAll('files')]);
+    if (epoch !== state.epoch || mine !== latestLoad) return;
+    state.folders = folders.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    state.files = files;
+    state.loaded = true;
+    render();
+  } catch (error) {
+    if (epoch === state.epoch) toast('Files did not load: ' + error.message);
+  }
+}
+
+const route = () => location.hash.match(/^#(folder|file)=([\w-]+)$/);
+const go = (to) => { location.hash = to; };
+window.addEventListener('hashchange', () => { if (state.loaded) { render(); $('browser').scrollTop = 0; } });
+
+function currentPlace() {
+  const r = route();
+  const file = r && r[1] === 'file' ? state.files.find((f) => f.id === r[2]) : null;
+  const folderId = file ? file.folder_id : r && r[1] === 'folder' ? r[2] : null;
+  return { file, folder: state.folders.find((f) => f.id === folderId) || null };
+}
+
+function render() {
+  const { file, folder } = currentPlace();
+  const box = $('browser');
+  const crumbs = [folder
+    ? h('button', { type: 'button', class: 'link', onclick: () => go('') }, 'All folders')
+    : h('span', {}, 'Homework files')];
+  if (folder) crumbs.push('/', file
+    ? h('button', { type: 'button', class: 'link', onclick: () => go('folder=' + folder.id) }, folder.name)
+    : h('span', {}, folder.name));
+  $('crumbs').replaceChildren(...crumbs);
+  $('newFolder').hidden = !state.isOwner || !!folder;
+  $('uploadBtn').hidden = !state.isOwner || !folder || !!file;
+
+  const view = file ? 'file:' + file.id : '';
+  if (view && box.dataset.view === view) return;   // keep the open file where the reader left it
+  if (state.closePdf) { state.closePdf(); state.closePdf = null; }
+  box.dataset.view = view;
+  if (file) return showViewer(box, file);
+  box.replaceChildren(...(folder ? folderView(folder) : homeView()));
+}
+
+function homeView() {
+  if (!state.folders.length) {
+    return [h('p', { class: 'empty' }, state.isOwner
+      ? 'No folders yet. Press “New folder” (for example, Maths), open it, then upload your files.'
+      : 'No homework has been posted yet. Ask for it in the live chat.')];
+  }
+  const tiles = state.folders.map((folder) => {
+    const count = state.files.filter((f) => f.folder_id === folder.id).length;
+    return h('div', { class: 'folder' },
+      h('button', { type: 'button', class: 'open', onclick: () => go('folder=' + folder.id) },
+        h('strong', {}, folder.name), h('small', {}, count === 1 ? '1 file' : count + ' files')),
+      state.isOwner && h('div', { class: 'tools' },
+        h('button', { type: 'button', class: 'link', onclick: () => renameFolder(folder) }, 'Rename'),
+        h('button', { type: 'button', class: 'link danger', onclick: () => deleteFolder(folder) }, 'Delete')));
+  });
+  const out = [h('div', { class: 'grid' }, ...tiles)];
+  if (state.files.length) {
+    out.push(h('h3', { class: 'section-title' }, 'Newest uploads'),
+      h('ul', { class: 'recent' }, ...state.files.slice(0, 8).map((file) => h('li', {},
+        h('span', { class: file.mime === 'application/pdf' ? 'kind pdf' : 'kind' }, file.mime === 'application/pdf' ? 'PDF' : 'IMG'),
+        h('button', { type: 'button', class: 'go', onclick: () => go('file=' + file.id) },
+          h('b', {}, file.name),
+          h('small', {}, (state.folders.find((f) => f.id === file.folder_id)?.name || '') + ', ' + day(file.created_at))),
+        h('button', { type: 'button', onclick: () => download(file) }, 'Download')))));
+  }
+  return out;
+}
+
+function folderView(folder) {
+  const files = state.files.filter((f) => f.folder_id === folder.id);
+  if (!files.length) {
+    return [h('p', { class: 'empty' }, state.isOwner
+      ? 'This folder is empty. Press “Upload files” or drag PDFs and photos here.'
+      : 'This folder is empty. Ask for the homework in the live chat.')];
+  }
+  const thumbs = [];
+  const cards = files.map((file) => {
+    let art;
+    if (file.mime.startsWith('image/')) { art = h('img', { alt: '', loading: 'lazy' }); thumbs.push([file.path, art]); }
+    else art = h('span', { class: 'sheet-icon' }, 'PDF');
+    return h('article', { class: 'file' },
+      h('button', { type: 'button', class: 'thumb', 'aria-label': 'Open ' + file.name, onclick: () => go('file=' + file.id) }, art),
+      h('div', { class: 'info' },
+        h('span', { class: 'name', title: file.name }, file.name),
+        h('small', {}, kindOf(file) + ', ' + sizeText(file.size) + ', ' + day(file.created_at)),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', onclick: () => download(file) }, 'Download'),
+          state.isOwner && h('button', { type: 'button', class: 'link danger', onclick: () => deleteFile(file) }, 'Delete'))));
+  });
+  if (thumbs.length) {
+    signedUrls(thumbs.map((t) => t[0]))
+      .then((urls) => urls.forEach((url, i) => { if (url) thumbs[i][1].src = url; }))
+      .catch(() => {});
+  }
+  return [h('div', { class: 'grid' }, ...cards)];
+}
+
+// Files are private. These are temporary links that only signed-in people can create.
+async function signedUrls(paths) {
+  const now = Date.now();
+  const need = paths.filter((p) => !(urlCache.get(p)?.expires > now));
+  for (let i = 0; i < need.length; i += 100) {
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(need.slice(i, i + 100), 3600);
+    if (error) throw error;
+    for (const d of data) if (d.signedUrl) urlCache.set(d.path, { url: d.signedUrl, expires: now + 50 * 60000 });
+  }
+  return paths.map((p) => urlCache.get(p)?.url);
+}
+
+async function download(file) {
+  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(file.path, 60, { download: file.name });
+  if (error) return toast('Download failed: ' + error.message);
+  const a = h('a', { href: data.signedUrl, download: file.name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
+async function showViewer(box, file) {
+  const view = 'file:' + file.id;
+  const stillOpen = () => box.dataset.view === view;
+  const openLink = h('a', { class: 'btn', target: '_blank', rel: 'noopener', hidden: true }, 'Open in new tab');
+  const stage = h('div', { class: 'stage' }, h('p', { class: 'empty' }, 'Opening…'));
+  box.replaceChildren(
+    h('div', { class: 'viewer-bar' }, h('strong', {}, file.name),
+      h('span', {}, openLink, h('button', { type: 'button', class: 'primary', onclick: () => download(file) }, 'Download'))),
+    stage);
+  try {
+    const [url] = await signedUrls([file.path]);
+    if (!stillOpen()) return;
+    if (!url) throw new Error('missing');
+    openLink.href = url;
+    openLink.hidden = false;
+    if (file.mime.startsWith('image/')) stage.replaceChildren(h('img', { src: url, alt: file.name }));
+    else await showPdf(stage, url, stillOpen);
+  } catch (error) {
+    console.error(error);
+    if (stillOpen()) stage.replaceChildren(h('p', { class: 'empty' }, 'The preview did not load. Use Download or Open in new tab.'));
+  }
+}
+
+let pdfLibrary;
+async function showPdf(stage, url, stillOpen) {
+  pdfLibrary ||= import(PDFJS + 'pdf.min.mjs').then((lib) => { lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; return lib; });
+  const lib = await pdfLibrary.catch((e) => { pdfLibrary = null; throw e; });
+  const task = lib.getDocument({ url, isEvalSupported: false });
+  const pdf = await task.promise;
+  if (!stillOpen()) return task.destroy();
+  const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
+  const pages = Array.from({ length: pdf.numPages }, (_, i) => {
+    const holder = h('div', { class: 'page', 'data-page': i + 1 });
+    holder.style.aspectRatio = first.width + ' / ' + first.height;
+    return holder;
+  });
+  if (!stillOpen()) return task.destroy();
+  stage.replaceChildren(...pages);
+  // draw each page only when the reader scrolls near it
+  const watcher = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { watcher.unobserve(e.target); drawPage(pdf, e.target); }
+  }, { root: $('browser'), rootMargin: '500px' });
+  pages.forEach((p) => watcher.observe(p));
+  state.closePdf = () => { watcher.disconnect(); task.destroy(); };
+}
+
+async function drawPage(pdf, holder) {
+  try {
+    const page = await pdf.getPage(Number(holder.dataset.page));
+    const fit = (holder.clientWidth || 600) / page.getViewport({ scale: 1 }).width;
+    const viewport = page.getViewport({ scale: fit * Math.min(window.devicePixelRatio || 1, 2) });
+    const canvas = h('canvas', { width: Math.floor(viewport.width), height: Math.floor(viewport.height) });
+    holder.style.aspectRatio = viewport.width + ' / ' + viewport.height;
+    holder.replaceChildren(canvas);
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  } catch (error) {
+    if (holder.isConnected) console.error(error);
+  }
+}
+
+/* ---------- owner only (the database enforces this too) ---------- */
+$('newFolder').addEventListener('click', async () => {
+  const name = await ask({ title: 'New folder', label: 'Folder name', ok: 'Create folder' });
+  if (!name) return;
+  const { error } = await sb.from('folders').insert({ name });
+  if (error) return toast('Could not create the folder: ' + error.message);
+  toast('Folder created');
+  loadLibrary();
+});
+
+async function renameFolder(folder) {
+  const name = await ask({ title: 'Rename folder', label: 'Folder name', value: folder.name, ok: 'Rename' });
+  if (!name || name === folder.name) return;
+  const { error } = await sb.from('folders').update({ name }).eq('id', folder.id);
+  if (error) return toast('Could not rename the folder: ' + error.message);
+  toast('Folder renamed');
+  loadLibrary();
+}
+
+async function deleteFolder(folder) {
+  const count = state.files.filter((f) => f.folder_id === folder.id).length;
+  const yes = await ask({ title: 'Delete folder?', message: `“${folder.name}” and ${count === 1 ? 'its 1 file' : 'its ' + count + ' files'} will be deleted for everyone.`, ok: 'Delete folder', destructive: true });
+  if (!yes) return;
+  try {
+    const { data, error } = await sb.from('files').select('path').eq('folder_id', folder.id);
+    if (error) throw error;
+    for (let i = 0; i < data.length; i += 100) {
+      const gone = await sb.storage.from(BUCKET).remove(data.slice(i, i + 100).map((f) => f.path));
+      if (gone.error) throw gone.error;
+    }
+    const result = await sb.from('folders').delete().eq('id', folder.id);
+    if (result.error) throw result.error;
+    toast('Folder deleted');
+  } catch (error) {
+    toast('Could not delete the folder: ' + error.message);
+  }
+  loadLibrary();
+}
+
+async function deleteFile(file) {
+  const yes = await ask({ title: 'Delete file?', message: `“${file.name}” will be deleted for everyone.`, ok: 'Delete file', destructive: true });
+  if (!yes) return;
+  const gone = await sb.storage.from(BUCKET).remove([file.path]);
+  const result = gone.error ? gone : await sb.from('files').delete().eq('id', file.id);
+  if (result.error) return toast('Could not delete the file: ' + result.error.message);
+  toast('File deleted');
+  loadLibrary();
+}
+
+// Phone photos are huge. Resizing them saves most of the free storage space.
+async function prepare(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  const type = TYPES[file.type] ? file.type : Object.keys(TYPES).find((t) => TYPES[t] === (ext === 'jpeg' ? 'jpg' : ext));
+  if (!type) throw new Error(ext === 'heic' || ext === 'heif'
+    ? 'iPhone HEIC photo. Save it as JPG first.'
+    : 'only PDF, JPG, PNG, WEBP and GIF files can be posted.');
+  const same = { blob: file, type, name: file.name };
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(type) || file.size < 700 * 1024) return same;
+  try {
+    const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, 2200 / Math.max(picture.width, picture.height));
+    const canvas = h('canvas', { width: Math.round(picture.width * scale), height: Math.round(picture.height * scale) });
+    const pen = canvas.getContext('2d');
+    pen.fillStyle = '#fff';
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
+    if (!blob || blob.size >= file.size) return same;
+    return { blob, type: 'image/jpeg', name: file.name.replace(/\.[^.]+$/, '') + '.jpg' };
+  } catch {
+    return same;
+  }
+}
+
+async function uploadFiles(list, folderId) {
+  const picked = [...list];
+  if (!picked.length) return;
+  if (state.uploading) return toast('Wait for the current upload to finish.');
+  state.uploading = true;
+  const failed = [];
+  for (const [i, original] of picked.entries()) {
+    setStatus(`Uploading ${i + 1} of ${picked.length}: ${original.name}`);
+    try {
+      const { blob, type, name } = await prepare(original);
+      if (blob.size > MAX_BYTES) throw new Error('larger than 50 MB.');
+      const path = `${folderId}/${crypto.randomUUID()}.${TYPES[type]}`;
+      const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: type, cacheControl: '31536000' });
+      if (up.error) throw up.error;
+      const row = await sb.from('files').insert({ folder_id: folderId, name: name.slice(-255), path, mime: type, size: blob.size });
+      if (row.error) { await sb.storage.from(BUCKET).remove([path]); throw row.error; }
+    } catch (error) {
+      failed.push(`${original.name}: ${error.message}`);
+    }
+  }
+  state.uploading = false;
+  setStatus(failed.length ? 'Not uploaded:\n' + failed.join('\n') : '');
+  const done = picked.length - failed.length;
+  if (done) toast(done === 1 ? '1 file uploaded' : done + ' files uploaded');
+  if (state.user) loadLibrary();
+}
+
+$('uploadBtn').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', () => {
+  const { folder } = currentPlace();
+  if (folder) uploadFiles($('fileInput').files, folder.id).finally(() => ($('fileInput').value = ''));
+});
+
+const pane = document.querySelector('.files-pane');
+const draggingFiles = (e) => state.isOwner && [...(e.dataTransfer?.types || [])].includes('Files');
+window.addEventListener('dragover', (e) => { if (draggingFiles(e)) e.preventDefault(); });
+window.addEventListener('drop', (e) => { if (draggingFiles(e)) e.preventDefault(); pane.classList.remove('dropping'); });
+pane.addEventListener('dragover', (e) => { if (draggingFiles(e)) pane.classList.add('dropping'); });
+pane.addEventListener('dragleave', (e) => { if (!pane.contains(e.relatedTarget)) pane.classList.remove('dropping'); });
+pane.addEventListener('drop', (e) => {
+  if (!draggingFiles(e)) return;
+  const { folder, file } = currentPlace();
+  if (!folder || file) return toast('Open a folder first, then drop the files.');
+  uploadFiles(e.dataTransfer.files, folder.id);
+});
+window.addEventListener('beforeunload', (e) => { if (state.uploading) e.preventDefault(); });
+
+start();
+</script>
+</body>
+</html>
